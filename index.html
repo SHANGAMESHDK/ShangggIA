@@ -758,16 +758,10 @@ function buildSubjectSetup(n) {
       <div class="subject-header">
         <span class="subject-num">Subject ${String(i + 1).padStart(2, '0')}</span>
       </div>
-      <div class="field-row three">
-        <div class="field" style="grid-column:span 2">
+      <div class="field-row solo">
+        <div class="field">
           <label>Course name</label>
           <input type="text" id="sname_${i}" placeholder="e.g. Engineering Mathematics">
-        </div>
-        <div class="field">
-          <label>Credits</label>
-          <select id="scredit_${i}">
-            ${[1,2,3,4,5,6].map(c=>`<option value="${c}"${c===3?' selected':''}>${c}</option>`).join('')}
-          </select>
         </div>
       </div>
       <div class="field-row solo">
@@ -789,7 +783,6 @@ function goPage3() {
   for (let i = 0; i < subjects.length; i++) {
     subjects[i].name = document.getElementById('sname_' + i).value.trim() || 'Subject ' + (i + 1);
     subjects[i].type = document.getElementById('stype_' + i).value;
-    subjects[i].credit = parseInt(document.getElementById('scredit_' + i).value);
   }
   buildMarksInput();
   showPage(3);
