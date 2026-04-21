@@ -1,0 +1,1117 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Shanggg's Internal Marks Calculator</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Sora:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0f0f13;
+    --surface: #17171e;
+    --surface2: #1e1e28;
+    --surface3: #25252f;
+    --accent: #7c6af5;
+    --accent2: #4fc7a4;
+    --accent3: #f5a623;
+    --accent4: #f56363;
+    --text: #e8e8f0;
+    --text2: #9090a8;
+    --text3: #5a5a72;
+    --border: rgba(255,255,255,0.07);
+    --border2: rgba(255,255,255,0.12);
+    --radius: 12px;
+    --radius-sm: 7px;
+  }
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    font-size: 14px;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* Background grid */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: linear-gradient(rgba(124,106,245,0.03) 1px, transparent 1px),
+                      linear-gradient(90deg, rgba(124,106,245,0.03) 1px, transparent 1px);
+    background-size: 40px 40px;
+    pointer-events: none;
+    z-index: 0;
+  }
+
+  .wrap {
+    position: relative;
+    z-index: 1;
+    max-width: 780px;
+    margin: 0 auto;
+    padding: 2rem 1.25rem 4rem;
+  }
+
+  /* Header */
+  .app-header {
+    text-align: center;
+    margin-bottom: 2.5rem;
+    padding-top: 1rem;
+  }
+  .app-header .eyebrow {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    letter-spacing: 0.15em;
+    color: var(--accent);
+    text-transform: uppercase;
+    margin-bottom: 0.5rem;
+  }
+  .app-header h1 {
+    font-size: 28px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -0.02em;
+    line-height: 1.2;
+  }
+  .app-header h1 span { color: var(--accent); }
+  .app-header p {
+    margin-top: 0.5rem;
+    color: var(--text2);
+    font-size: 13px;
+    font-weight: 300;
+  }
+
+  /* Stepper */
+  .stepper {
+    display: flex;
+    align-items: center;
+    margin-bottom: 2rem;
+    gap: 0;
+  }
+  .step-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex: 1;
+  }
+  .step-circle {
+    width: 32px;
+    height: 32px;
+    border-radius: 50%;
+    border: 1.5px solid var(--border2);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    color: var(--text3);
+    flex-shrink: 0;
+    transition: all 0.3s;
+    background: var(--surface);
+  }
+  .step-label {
+    font-size: 11px;
+    color: var(--text3);
+    font-weight: 500;
+    transition: color 0.3s;
+    white-space: nowrap;
+  }
+  .step-line {
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+    margin: 0 8px;
+    max-width: 60px;
+  }
+  .step-item.active .step-circle {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+    box-shadow: 0 0 16px rgba(124,106,245,0.4);
+  }
+  .step-item.active .step-label { color: var(--accent); }
+  .step-item.done .step-circle {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #0f0f13;
+  }
+  .step-item.done .step-label { color: var(--accent2); }
+
+  /* Pages */
+  .page { display: none; animation: fadeIn 0.3s ease; }
+  .page.active { display: block; }
+  @keyframes fadeIn { from { opacity: 0; transform: translateY(8px); } to { opacity: 1; transform: none; } }
+
+  /* Cards */
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.25rem 1.5rem;
+    margin-bottom: 1rem;
+    transition: border-color 0.2s;
+  }
+  .card:hover { border-color: var(--border2); }
+  .card-title {
+    font-size: 12px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    margin-bottom: 1rem;
+  }
+
+  /* Forms */
+  label {
+    display: block;
+    font-size: 11px;
+    color: var(--text2);
+    margin-bottom: 5px;
+    font-weight: 500;
+    letter-spacing: 0.03em;
+  }
+  input[type="number"], input[type="text"], select {
+    width: 100%;
+    background: var(--surface2);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-sm);
+    padding: 9px 12px;
+    font-size: 14px;
+    color: var(--text);
+    font-family: 'Sora', sans-serif;
+    outline: none;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    appearance: none;
+  }
+  input:focus, select:focus {
+    border-color: var(--accent);
+    box-shadow: 0 0 0 3px rgba(124,106,245,0.15);
+  }
+  select {
+    cursor: pointer;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%235a5a72' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 12px center;
+    padding-right: 32px;
+  }
+  input[type="number"]::-webkit-inner-spin-button { opacity: 0.3; }
+
+  .field-row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    margin-bottom: 12px;
+  }
+  .field-row.three { grid-template-columns: 1fr 1fr 1fr; }
+  .field-row.solo { grid-template-columns: 1fr; }
+  .field { }
+
+  /* Buttons */
+  .btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 10px 22px;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border2);
+    background: transparent;
+    color: var(--text2);
+    font-family: 'Sora', sans-serif;
+    font-size: 13px;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn:hover { background: var(--surface2); color: var(--text); border-color: var(--border2); }
+  .btn-primary {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .btn-primary:hover { background: #8f7ff7; border-color: #8f7ff7; box-shadow: 0 4px 20px rgba(124,106,245,0.35); }
+  .btn-success {
+    background: var(--accent2);
+    border-color: var(--accent2);
+    color: #0f1610;
+  }
+  .btn-success:hover { background: #62d4b2; box-shadow: 0 4px 20px rgba(79,199,164,0.3); }
+  .btn-row { display: flex; gap: 10px; margin-top: 1.5rem; }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    padding: 3px 9px;
+    border-radius: 20px;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    font-weight: 500;
+  }
+  .badge-theory { background: rgba(79,199,164,0.12); color: var(--accent2); border: 1px solid rgba(79,199,164,0.2); }
+  .badge-mixed { background: rgba(245,166,35,0.12); color: var(--accent3); border: 1px solid rgba(245,166,35,0.2); }
+  .badge-practical { background: rgba(124,106,245,0.12); color: var(--accent); border: 1px solid rgba(124,106,245,0.2); }
+
+  /* Subject header in forms */
+  .subject-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+  }
+  .subject-num {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+  }
+
+  /* Results */
+  .result-block {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    margin-bottom: 1rem;
+    overflow: hidden;
+  }
+  .result-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1rem 1.25rem;
+    border-bottom: 1px solid var(--border);
+    cursor: pointer;
+    user-select: none;
+  }
+  .result-header:hover { background: rgba(255,255,255,0.02); }
+  .result-name { font-weight: 500; font-size: 14px; }
+  .result-total {
+    font-family: 'DM Mono', monospace;
+    font-size: 13px;
+    color: var(--accent);
+    display: flex;
+    align-items: center;
+    gap: 8px;
+  }
+  .result-body { padding: 0 1.25rem 1rem; }
+  .breakdown-table { width: 100%; border-collapse: collapse; margin-top: 1rem; }
+  .breakdown-table td {
+    padding: 7px 0;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+  }
+  .breakdown-table td:last-child { text-align: right; font-family: 'DM Mono', monospace; color: var(--text); }
+  .breakdown-table tr:last-child td { border-bottom: none; }
+  .subtotal-row td { color: var(--text2); font-size: 12px; padding-top: 8px; }
+  .grand-total td {
+    color: var(--accent);
+    font-weight: 500;
+    font-size: 14px;
+    border-top: 1px solid rgba(124,106,245,0.3);
+    border-bottom: none;
+    padding-top: 10px;
+  }
+  .grand-total td:last-child { color: var(--accent); }
+
+  /* Score meter */
+  .score-bar {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 0.75rem;
+  }
+  .score-bar-track {
+    flex: 1;
+    height: 5px;
+    background: var(--surface3);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+  .score-bar-fill {
+    height: 100%;
+    border-radius: 3px;
+    background: linear-gradient(90deg, var(--accent), var(--accent2));
+    transition: width 0.8s cubic-bezier(0.4,0,0.2,1);
+  }
+  .score-pct { font-family: 'DM Mono', monospace; font-size: 11px; color: var(--text2); }
+
+  /* Grade section */
+  .section-title {
+    font-size: 16px;
+    font-weight: 500;
+    color: var(--text);
+    margin-bottom: 0.4rem;
+  }
+  .section-sub { font-size: 12px; color: var(--text3); margin-bottom: 1.25rem; }
+
+  .grade-grid {
+    display: flex;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 1.5rem;
+  }
+  .grade-chip {
+    padding: 8px 16px;
+    border-radius: 30px;
+    border: 1px solid var(--border2);
+    background: var(--surface);
+    color: var(--text2);
+    font-family: 'DM Mono', monospace;
+    font-size: 12px;
+    cursor: pointer;
+    transition: all 0.2s;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 1px;
+  }
+  .grade-chip .g-label { font-size: 14px; font-weight: 500; }
+  .grade-chip .g-range { font-size: 10px; }
+  .grade-chip:hover { border-color: var(--border2); background: var(--surface2); color: var(--text); }
+  .grade-chip.active-O { background: rgba(124,106,245,0.15); border-color: rgba(124,106,245,0.5); color: #a89cff; }
+  .grade-chip.active-Aplus { background: rgba(79,199,164,0.15); border-color: rgba(79,199,164,0.4); color: var(--accent2); }
+  .grade-chip.active-A { background: rgba(79,199,164,0.08); border-color: rgba(79,199,164,0.3); color: #7ddfc5; }
+  .grade-chip.active-Bplus { background: rgba(245,166,35,0.12); border-color: rgba(245,166,35,0.4); color: var(--accent3); }
+  .grade-chip.active-B { background: rgba(245,166,35,0.08); border-color: rgba(245,166,35,0.25); color: #f0c07a; }
+  .grade-chip.active-C { background: rgba(245,99,99,0.1); border-color: rgba(245,99,99,0.35); color: var(--accent4); }
+
+  .grade-results-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+    gap: 10px;
+  }
+  .grade-result-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1rem 1.1rem;
+  }
+  .grade-result-card .subj-name { font-size: 12px; font-weight: 500; margin-bottom: 4px; }
+  .grade-result-card .subj-int { font-size: 11px; color: var(--text3); margin-bottom: 0.75rem; }
+  .needed-val {
+    font-family: 'DM Mono', monospace;
+    font-size: 26px;
+    font-weight: 500;
+    line-height: 1;
+  }
+  .needed-of { font-family: 'DM Mono', monospace; font-size: 13px; color: var(--text3); }
+  .needed-lbl { font-size: 11px; color: var(--text2); margin-top: 4px; }
+  .impossible { color: var(--accent4); font-size: 11px; margin-top: 4px; }
+
+  /* Grading reference */
+  .grade-ref {
+    background: var(--surface2);
+    border-radius: var(--radius-sm);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1.5rem;
+  }
+  .grade-ref-title { font-size: 11px; color: var(--text3); font-family: 'DM Mono', monospace; margin-bottom: 0.75rem; text-transform: uppercase; letter-spacing: 0.1em; }
+  .grade-ref-row { display: flex; gap: 8px; flex-wrap: wrap; }
+  .grade-ref-item {
+    font-family: 'DM Mono', monospace;
+    font-size: 11px;
+    padding: 3px 10px;
+    border-radius: 20px;
+    background: var(--surface3);
+    color: var(--text2);
+  }
+
+  /* Hero number for page 1 */
+  .big-input-wrap {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: 1.5rem 0;
+  }
+  .num-stepper {
+    display: flex;
+    align-items: center;
+    gap: 0;
+    background: var(--surface2);
+    border: 1px solid var(--border2);
+    border-radius: var(--radius-sm);
+    overflow: hidden;
+  }
+  .num-stepper button {
+    width: 40px;
+    height: 44px;
+    background: transparent;
+    border: none;
+    color: var(--text2);
+    font-size: 20px;
+    cursor: pointer;
+    transition: background 0.15s;
+    font-family: 'DM Mono', monospace;
+  }
+  .num-stepper button:hover { background: var(--surface3); color: var(--text); }
+  .num-stepper input {
+    width: 70px;
+    text-align: center;
+    border: none;
+    border-left: 1px solid var(--border);
+    border-right: 1px solid var(--border);
+    border-radius: 0;
+    background: var(--surface2);
+    font-size: 24px;
+    font-family: 'DM Mono', monospace;
+    padding: 8px 4px;
+  }
+  .num-stepper input:focus { box-shadow: none; border-color: var(--border); }
+
+  .page1-desc { color: var(--text2); font-size: 13px; line-height: 1.7; max-width: 480px; }
+
+  /* Collapsible */
+  .result-body { display: block; }
+  .chevron { transition: transform 0.25s; display: inline-block; }
+  .collapsed .chevron { transform: rotate(-90deg); }
+
+  /* Responsive */
+  @media (max-width: 520px) {
+    .field-row { grid-template-columns: 1fr; }
+    .field-row.three { grid-template-columns: 1fr 1fr; }
+    .stepper .step-label { display: none; }
+    .step-line { max-width: 30px; }
+
+    /* Summary table — page 4 */
+    .summary-tbl thead { display: none; }
+    .summary-tbl, .summary-tbl tbody, .summary-tbl tr, .summary-tbl td {
+      display: block;
+      width: 100%;
+    }
+    .summary-tbl tr {
+      padding: 10px 1rem;
+      border-bottom: 1px solid var(--border);
+      position: relative;
+    }
+    .summary-tbl tr:last-child { border-bottom: none; }
+    .summary-tbl td {
+      padding: 2px 0;
+      border-bottom: none;
+      font-size: 12px;
+    }
+    /* Course name — full width, prominent */
+    .summary-tbl td:first-child {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text);
+      margin-bottom: 4px;
+    }
+    /* Type badge */
+    .summary-tbl td:nth-child(2) { margin-bottom: 4px; }
+    /* Internal marks — inline label */
+    .summary-tbl td:nth-child(3) {
+      text-align: left !important;
+      font-family: 'DM Mono', monospace;
+      color: var(--accent);
+      font-size: 13px;
+    }
+    .summary-tbl td:nth-child(3)::before {
+      content: 'Internal: ';
+      font-size: 11px;
+      color: var(--text3);
+      font-family: 'Sora', sans-serif;
+    }
+    /* Score bar — align left */
+    .summary-tbl td:last-child {
+      text-align: left !important;
+    }
+    .summary-tbl td:last-child > div {
+      justify-content: flex-start !important;
+    }
+  }
+
+
+  .btn-share {
+    background: rgba(124,106,245,0.12);
+    border-color: rgba(124,106,245,0.35);
+    color: var(--accent);
+  }
+  .btn-share:hover { background: rgba(124,106,245,0.22); }
+
+  /* Summary table on page 4 */
+  .summary-table-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    overflow: hidden;
+    margin-bottom: 1rem;
+  }
+  .summary-table-title {
+    padding: .85rem 1.25rem;
+    font-size: 11px;
+    font-family: 'DM Mono', monospace;
+    color: var(--text3);
+    text-transform: uppercase;
+    letter-spacing: .1em;
+    border-bottom: 1px solid var(--border);
+  }
+  .summary-tbl { width: 100%; border-collapse: collapse; }
+  .summary-tbl th {
+    padding: 9px 1.25rem;
+    font-size: 11px;
+    font-weight: 500;
+    color: var(--text3);
+    text-align: left;
+    border-bottom: 1px solid var(--border);
+    font-family: 'DM Mono', monospace;
+    text-transform: uppercase;
+    letter-spacing: .06em;
+  }
+  .summary-tbl th:last-child { text-align: right; }
+  .summary-tbl td {
+    padding: 11px 1.25rem;
+    font-size: 13px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text2);
+    vertical-align: middle;
+  }
+  .summary-tbl tr:last-child td { border-bottom: none; }
+  .summary-tbl td:first-child { color: var(--text); font-weight: 500; }
+  .summary-tbl td:last-child {
+    text-align: right;
+    font-family: 'DM Mono', monospace;
+    font-size: 14px;
+    color: var(--accent);
+  }
+  .share-card-header {
+    text-align: center;
+    padding: 1.25rem 1.25rem .75rem;
+    border-bottom: 1px solid var(--border);
+    margin-bottom: 1rem;
+  }
+  .share-card-header .sc-title {
+    font-size: 16px;
+    font-weight: 600;
+    color: var(--text);
+    letter-spacing: -.01em;
+  }
+  .share-card-header .sc-sub {
+    font-size: 11px;
+    color: var(--text3);
+    margin-top: 3px;
+    font-family: 'DM Mono', monospace;
+  }
+
+  /* Divider */
+  .divider { height: 1px; background: var(--border); margin: 1.5rem 0; }
+</style>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+</head>
+<body>
+<div class="wrap">
+
+  <div class="app-header">
+    <h1>Shanggg's Internal Marks <span>Calculator</span></h1>
+    <p>Calculate internals & predict required exam marks for your target grade</p>
+  </div>
+
+  <!-- Stepper -->
+  <div class="stepper" id="stepper">
+    <div class="step-item active" id="si1">
+      <div class="step-circle">1</div>
+      <div class="step-label">Subjects</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="si2">
+      <div class="step-circle">2</div>
+      <div class="step-label">Details</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="si3">
+      <div class="step-circle">3</div>
+      <div class="step-label">Marks</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="si4">
+      <div class="step-circle">4</div>
+      <div class="step-label">Results</div>
+    </div>
+    <div class="step-line"></div>
+    <div class="step-item" id="si5">
+      <div class="step-circle">5</div>
+      <div class="step-label">Grade</div>
+    </div>
+  </div>
+
+  <!-- PAGE 1 -->
+  <div class="page active" id="page1">
+    <div class="card">
+      <div class="card-title">Step 01 — Setup</div>
+      <p class="page1-desc">Enter the total number of subjects registered this semester. You'll configure each subject's type and credit on the next step.</p>
+      <div class="big-input-wrap">
+        <div class="num-stepper">
+          <button onclick="adjustNum(-1)">−</button>
+          <input type="number" id="numSubjects" value="5" min="1" max="20">
+          <button onclick="adjustNum(1)">+</button>
+        </div>
+        <span style="color:var(--text2);font-size:13px">subjects this semester</span>
+      </div>
+    </div>
+    <div class="btn-row">
+      <button class="btn btn-primary" onclick="goPage2()">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- PAGE 2 -->
+  <div class="page" id="page2">
+    <div id="subjectSetup"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="showPage(1)">&larr; Back</button>
+      <button class="btn btn-primary" onclick="goPage3()">Continue &rarr;</button>
+    </div>
+  </div>
+
+  <!-- PAGE 3 -->
+  <div class="page" id="page3">
+    <div id="marksInput"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="showPage(2)">&larr; Back</button>
+      <button class="btn btn-success" onclick="goPage4()">Calculate ✓</button>
+    </div>
+  </div>
+
+  <!-- PAGE 4 -->
+  <div class="page" id="page4">
+    <div id="resultsOutput"></div>
+    <div class="btn-row" style="margin-top:1.25rem">
+      <button class="btn" onclick="showPage(3)">&larr; Edit marks</button>
+      <button class="btn btn-share" id="shareBtn" onclick="shareAsImage()">&#128247; Share as Image</button>
+      <button class="btn btn-primary" onclick="showPage(5)">Grade Expectation &rarr;</button>
+    </div>
+  </div>
+
+  <!-- PAGE 5 -->
+  <div class="page" id="page5">
+    <div class="section-title">Grade Expectation</div>
+    <p class="section-sub">Select your target grade to see the external exam marks needed per subject (out of 100)</p>
+    <div class="grade-ref">
+      <div class="grade-ref-title">Grading scale (out of 100)</div>
+      <div class="grade-ref-row">
+        <span class="grade-ref-item">O → 91–100</span>
+        <span class="grade-ref-item">A+ → 81–90</span>
+        <span class="grade-ref-item">A → 71–80</span>
+        <span class="grade-ref-item">B+ → 61–70</span>
+        <span class="grade-ref-item">B → 56–60</span>
+        <span class="grade-ref-item">C → 50–55</span>
+      </div>
+    </div>
+    <div class="grade-grid" id="gradeChips">
+      <div class="grade-chip" onclick="selectGrade('O',91,100,this)"><span class="g-label">O</span><span class="g-range">91–100</span></div>
+      <div class="grade-chip" onclick="selectGrade('A+',81,90,this)"><span class="g-label">A+</span><span class="g-range">81–90</span></div>
+      <div class="grade-chip" onclick="selectGrade('A',71,80,this)"><span class="g-label">A</span><span class="g-range">71–80</span></div>
+      <div class="grade-chip" onclick="selectGrade('B+',61,70,this)"><span class="g-label">B+</span><span class="g-range">61–70</span></div>
+      <div class="grade-chip" onclick="selectGrade('B',56,60,this)"><span class="g-label">B</span><span class="g-range">56–60</span></div>
+      <div class="grade-chip" onclick="selectGrade('C',50,55,this)"><span class="g-label">C</span><span class="g-range">50–55</span></div>
+    </div>
+    <div class="grade-results-grid" id="gradeResults"></div>
+    <div class="divider"></div>
+    <div class="btn-row">
+      <button class="btn" onclick="showPage(4)">&larr; Back to Results</button>
+      <button class="btn" onclick="showPage(1);resetAll()">&larr; Start over</button>
+    </div>
+  </div>
+
+</div>
+
+<script>
+let subjects = [];
+
+function adjustNum(d) {
+  let el = document.getElementById('numSubjects');
+  let v = parseInt(el.value) || 1;
+  v = Math.max(1, Math.min(20, v + d));
+  el.value = v;
+}
+
+function setStep(n) {
+  for (let i = 1; i <= 5; i++) {
+    let el = document.getElementById('si' + i);
+    if (!el) continue;
+    el.className = 'step-item' + (i === n ? ' active' : i < n ? ' done' : '');
+    let circle = el.querySelector('.step-circle');
+    circle.textContent = i < n ? '✓' : i;
+  }
+}
+
+function showPage(n) {
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+  document.getElementById('page' + n).classList.add('active');
+  setStep(n);
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+
+function goPage2() {
+  let n = parseInt(document.getElementById('numSubjects').value) || 1;
+  n = Math.max(1, Math.min(20, n));
+  subjects = Array.from({ length: n }, (_, i) => ({ name: '', type: '60/40', credit: 3 }));
+  buildSubjectSetup(n);
+  showPage(2);
+}
+
+function buildSubjectSetup(n) {
+  let html = '';
+  for (let i = 0; i < n; i++) {
+    html += `
+    <div class="card">
+      <div class="subject-header">
+        <span class="subject-num">Subject ${String(i + 1).padStart(2, '0')}</span>
+      </div>
+      <div class="field-row three">
+        <div class="field" style="grid-column:span 2">
+          <label>Course name</label>
+          <input type="text" id="sname_${i}" placeholder="e.g. Engineering Mathematics">
+        </div>
+        <div class="field">
+          <label>Credits</label>
+          <select id="scredit_${i}">
+            ${[1,2,3,4,5,6].map(c=>`<option value="${c}"${c===3?' selected':''}>${c}</option>`).join('')}
+          </select>
+        </div>
+      </div>
+      <div class="field-row solo">
+        <div class="field">
+          <label>Type</label>
+          <select id="stype_${i}">
+            <option value="60/40">60/40 — Theory Ext / Theory Int</option>
+            <option value="25/25/50">25/25/50 — Practical Int / Theory Int / Theory Ext</option>
+            <option value="25/25/25/25">25/25/25/25 — Practical Int / Theory Int / Practical Ext / Theory Ext</option>
+          </select>
+        </div>
+      </div>
+    </div>`;
+  }
+  document.getElementById('subjectSetup').innerHTML = html;
+}
+
+function goPage3() {
+  for (let i = 0; i < subjects.length; i++) {
+    subjects[i].name = document.getElementById('sname_' + i).value.trim() || 'Subject ' + (i + 1);
+    subjects[i].type = document.getElementById('stype_' + i).value;
+    subjects[i].credit = parseInt(document.getElementById('scredit_' + i).value);
+  }
+  buildMarksInput();
+  showPage(3);
+}
+
+function buildMarksInput() {
+  let html = '';
+  subjects.forEach((s, i) => {
+    let badge = s.type === '60/40' ? 'badge-theory' : s.type === '25/25/50' ? 'badge-mixed' : 'badge-practical';
+    let fields = '';
+    if (s.type === '60/40') {
+      fields = `
+        <div class="field-row">
+          <div class="field"><label>CAT 1 <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_cat1_${i}" min="0" max="50" placeholder="0"></div>
+          <div class="field"><label>CAT 2 <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_cat2_${i}" min="0" max="50" placeholder="0"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>UT 1 <span style="color:var(--text3)">(out of 25)</span></label><input type="number" id="m_ut1_${i}" min="0" max="25" placeholder="0"></div>
+          <div class="field"><label>UT 2 <span style="color:var(--text3)">(out of 25)</span></label><input type="number" id="m_ut2_${i}" min="0" max="25" placeholder="0"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>GRP <span style="color:var(--text3)">(out of 10)</span></label><input type="number" id="m_grp_${i}" min="0" max="10" placeholder="0"></div>
+          <div class="field"><label>Assignment <span style="color:var(--text3)">(out of 10)</span></label><input type="number" id="m_asgn_${i}" min="0" max="10" placeholder="0"></div>
+        </div>`;
+    } else if (s.type === '25/25/50') {
+      fields = `
+        <div class="field-row">
+          <div class="field"><label>CAT 1 <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_cat1_${i}" min="0" max="50" placeholder="0"></div>
+          <div class="field"><label>CAT 2 <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_cat2_${i}" min="0" max="50" placeholder="0"></div>
+        </div>
+        <div class="field-row solo">
+          <div class="field"><label>Practical Internal <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_pint_${i}" min="0" max="50" placeholder="0"></div>
+        </div>`;
+    } else {
+      fields = `
+        <div class="field-row">
+          <div class="field"><label>CAT 1 <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_cat1_${i}" min="0" max="50" placeholder="0"></div>
+          <div class="field"><label>CAT 2 <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_cat2_${i}" min="0" max="50" placeholder="0"></div>
+        </div>
+        <div class="field-row">
+          <div class="field"><label>Practical Internal <span style="color:var(--text3)">(out of 50)</span></label><input type="number" id="m_pint_${i}" min="0" max="50" placeholder="0"></div>
+          <div class="field"><label>Practical External <span style="color:var(--text3)">(out of 100)</span></label><input type="number" id="m_pext_${i}" min="0" max="100" placeholder="0"></div>
+        </div>`;
+    }
+    html += `
+    <div class="card">
+      <div class="subject-header">
+        <div>
+          <span class="subject-num" style="margin-right:8px">Subject ${String(i+1).padStart(2,'0')}</span>
+          <span style="font-weight:500;color:var(--text)">${s.name}</span>
+        </div>
+        <span class="badge ${badge}">${s.type}</span>
+      </div>
+      ${fields}
+    </div>`;
+  });
+  document.getElementById('marksInput').innerHTML = html;
+}
+
+function getVal(id) {
+  let el = document.getElementById(id);
+  if (!el) return 0;
+  return parseFloat(el.value) || 0;
+}
+
+function calcSubject(i) {
+  let s = subjects[i];
+  let cat1 = getVal('m_cat1_' + i);
+  let cat2 = getVal('m_cat2_' + i);
+
+  if (s.type === '60/40') {
+    let ut1 = getVal('m_ut1_' + i), ut2 = getVal('m_ut2_' + i);
+    let grp = getVal('m_grp_' + i), asgn = getVal('m_asgn_' + i);
+    let c1 = (cat1 / 50) * 12.5, c2 = (cat2 / 50) * 12.5;
+    let u1 = (ut1 / 25) * 2.5, u2 = (ut2 / 25) * 2.5;
+    let g = (grp / 10) * 5, a = (asgn / 10) * 5;
+    let theory_int = c1 + c2 + u1 + u2 + g + a;
+    return {
+      type: '60/40', ext_max: 60,
+      rows: [
+        { l: 'CAT 1', r: `${cat1}/50`, v: c1.toFixed(2), max: '12.5' },
+        { l: 'CAT 2', r: `${cat2}/50`, v: c2.toFixed(2), max: '12.5' },
+        { l: 'UT 1', r: `${ut1}/25`, v: u1.toFixed(2), max: '2.5' },
+        { l: 'UT 2', r: `${ut2}/25`, v: u2.toFixed(2), max: '2.5' },
+        { l: 'GRP', r: `${grp}/10`, v: g.toFixed(2), max: '5' },
+        { l: 'Assignment', r: `${asgn}/10`, v: a.toFixed(2), max: '5' },
+      ],
+      subtotals: [
+        { l: 'Total Theory Internal', v: theory_int.toFixed(2), max: 40 }
+      ],
+      total_internal: +theory_int.toFixed(2), int_max: 40,
+      pct: Math.round((theory_int / 40) * 100)
+    };
+  } else if (s.type === '25/25/50') {
+    let pint = getVal('m_pint_' + i);
+    let c1 = (cat1 / 50) * 12.5, c2 = (cat2 / 50) * 12.5;
+    let p = (pint / 50) * 25;
+    let theory_int = c1 + c2;
+    let total_internal = theory_int + p;
+    return {
+      type: '25/25/50', ext_max: 50,
+      rows: [
+        { l: 'CAT 1', r: `${cat1}/50`, v: c1.toFixed(2), max: '12.5' },
+        { l: 'CAT 2', r: `${cat2}/50`, v: c2.toFixed(2), max: '12.5' },
+        { l: 'Practical Internal', r: `${pint}/50`, v: p.toFixed(2), max: '25' },
+      ],
+      subtotals: [
+        { l: 'Theory Internal', v: theory_int.toFixed(2), max: 25 },
+        { l: 'Practical Internal', v: p.toFixed(2), max: 25 },
+      ],
+      total_internal: +total_internal.toFixed(2), int_max: 50,
+      pct: Math.round((total_internal / 50) * 100)
+    };
+  } else {
+    let pint = getVal('m_pint_' + i), pext = getVal('m_pext_' + i);
+    let c1 = (cat1 / 50) * 12.5, c2 = (cat2 / 50) * 12.5;
+    let p = (pint / 50) * 25, pe = (pext / 100) * 25;
+    let theory_int = c1 + c2;
+    let total_internal = theory_int + p + pe;
+    return {
+      type: '25/25/25/25', ext_max: 25,
+      rows: [
+        { l: 'CAT 1', r: `${cat1}/50`, v: c1.toFixed(2), max: '12.5' },
+        { l: 'CAT 2', r: `${cat2}/50`, v: c2.toFixed(2), max: '12.5' },
+        { l: 'Practical Internal', r: `${pint}/50`, v: p.toFixed(2), max: '25' },
+        { l: 'Practical External', r: `${pext}/100`, v: pe.toFixed(2), max: '25' },
+      ],
+      subtotals: [
+        { l: 'Theory Internal', v: theory_int.toFixed(2), max: 25 },
+        { l: 'Practical Internal', v: p.toFixed(2), max: 25 },
+        { l: 'Practical External', v: pe.toFixed(2), max: 25 },
+      ],
+      total_internal: +total_internal.toFixed(2), int_max: 75,
+      pct: Math.round((total_internal / 75) * 100)
+    };
+  }
+}
+
+function goPage4() {
+  subjects.forEach((s, i) => {
+    let r = calcSubject(i);
+    s._result = r;
+  });
+
+  // Summary table rows (for share card)
+  let summaryRows = subjects.map(s => {
+    let r = s._result;
+    let badge = r.type === '60/40' ? 'badge-theory' : r.type === '25/25/50' ? 'badge-mixed' : 'badge-practical';
+    let pct = r.pct;
+    let pctColor = pct >= 75 ? '#4fc7a4' : pct >= 50 ? '#f5a623' : '#f56363';
+    return `<tr>
+      <td>${s.name}</td>
+      <td><span class="badge ${badge}">${r.type}</span></td>
+      <td style="text-align:right;font-family:'DM Mono',monospace;font-size:14px;color:var(--accent)">${r.total_internal} / ${r.int_max}</td>
+      <td style="text-align:right">
+        <div style="display:flex;align-items:center;gap:8px;justify-content:flex-end">
+          <div style="width:60px;height:4px;background:var(--surface3);border-radius:2px;overflow:hidden">
+            <div style="width:${pct}%;height:100%;background:${pctColor};border-radius:2px"></div>
+          </div>
+          <span style="font-family:'DM Mono',monospace;font-size:11px;color:${pctColor}">${pct}%</span>
+        </div>
+      </td>
+    </tr>`;
+  }).join('');
+
+  // Detailed collapsible cards
+  let detailCards = '';
+  subjects.forEach((s, i) => {
+    let r = s._result;
+    let badge = r.type === '60/40' ? 'badge-theory' : r.type === '25/25/50' ? 'badge-mixed' : 'badge-practical';
+    let rows = r.rows.map(row =>
+      `<tr><td>${row.l} <span style="color:var(--text3);font-size:11px">(${row.r})</span></td><td>${row.v} / ${row.max}</td></tr>`
+    ).join('');
+    let subs = r.subtotals.map(st =>
+      `<tr class="subtotal-row"><td>${st.l}</td><td>${st.v} / ${st.max}</td></tr>`
+    ).join('');
+    let pctColor = r.pct >= 75 ? 'var(--accent2)' : r.pct >= 50 ? 'var(--accent3)' : 'var(--accent4)';
+    detailCards += `
+    <div class="result-block">
+      <div class="result-header" onclick="toggleResult(this)">
+        <div>
+          <span class="result-name">${s.name}</span>
+          <span class="badge ${badge}" style="margin-left:8px">${r.type}</span>
+        </div>
+        <div class="result-total">
+          <span>${r.total_internal} / ${r.int_max}</span>
+          <span class="chevron">&#9662;</span>
+        </div>
+      </div>
+      <div class="result-body">
+        <div class="score-bar">
+          <div class="score-bar-track"><div class="score-bar-fill" style="width:${r.pct}%;background:linear-gradient(90deg,${pctColor},${pctColor}99)"></div></div>
+          <span class="score-pct">${r.pct}%</span>
+        </div>
+        <table class="breakdown-table">
+          ${rows}
+          ${subs}
+          <tr class="grand-total"><td>Total Internal</td><td>${r.total_internal} / ${r.int_max}</td></tr>
+        </table>
+      </div>
+    </div>`;
+  });
+
+  let html = `
+    <div id="shareCard" style="background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;margin-bottom:1rem">
+      <div class="share-card-header">
+        <div class="sc-title">Shanggg's Internal Marks</div>
+        <div class="sc-sub">${new Date().toLocaleDateString('en-IN', {day:'numeric',month:'short',year:'numeric'})}</div>
+      </div>
+      <div class="summary-table-wrap" style="border:none;border-radius:0;margin-bottom:0">
+        <div class="summary-table-title">Summary</div>
+        <table class="summary-tbl">
+          <thead>
+            <tr>
+              <th>Course</th>
+              <th>Type</th>
+              <th style="text-align:right">Internal</th>
+              <th style="text-align:right">Score</th>
+            </tr>
+          </thead>
+          <tbody>${summaryRows}</tbody>
+        </table>
+      </div>
+    </div>
+    <div style="font-size:11px;font-family:'DM Mono',monospace;color:var(--text3);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.75rem">Detailed Breakdown</div>
+    ${detailCards}`;
+
+  document.getElementById('resultsOutput').innerHTML = html;
+  document.getElementById('gradeResults').innerHTML = '';
+  document.querySelectorAll('.grade-chip').forEach(c => c.className = 'grade-chip');
+  showPage(4);
+  setTimeout(() => {
+    document.querySelectorAll('.score-bar-fill').forEach(bar => {
+      let w = bar.style.width; bar.style.width = '0';
+      setTimeout(() => bar.style.width = w, 50);
+    });
+  }, 100);
+}
+
+
+function toggleResult(header) {
+  let block = header.parentElement;
+  block.classList.toggle('collapsed');
+  let body = block.querySelector('.result-body');
+  body.style.display = block.classList.contains('collapsed') ? 'none' : 'block';
+}
+
+function selectGrade(grade, low, high, chip) {
+  document.querySelectorAll('.grade-chip').forEach(c => c.className = 'grade-chip');
+  chip.classList.add('active-' + grade.replace('+', 'plus'));
+  showGradeResults(grade, low, high);
+}
+
+function showGradeResults(grade, low, high) {
+  let html = '';
+  subjects.forEach(s => {
+    let r = s._result;
+    if (!r) return;
+    let int_obt = r.total_internal;
+    let int_max = r.int_max;
+    let ext_portion = 100 - int_max;
+    let need_ext = low - int_obt;
+    need_ext = Math.max(0, need_ext);
+    let divisor = r.type === '60/40' ? 0.6 : r.type === '25/25/50' ? 0.5 : 0.25;
+    let exam_mark = Math.floor(need_ext / divisor);
+    let impossible = need_ext > ext_portion || exam_mark > 100;
+    exam_mark = Math.min(Math.max(exam_mark, 50), 100);
+    let color;
+    if (impossible) {
+      color = 'var(--accent4)';
+    } else if (exam_mark < 70) {
+      color = '#4fc7a4';
+    } else if (exam_mark <= 85) {
+      color = '#f5a623';
+    } else {
+      color = '#f56363';
+    }
+    html += `
+    <div class="grade-result-card" style="${impossible ? 'border-color:rgba(245,99,99,0.3)' : ''}">
+      <div class="subj-name">${s.name}</div>
+      <div class="needed-val" style="color:${color}">${impossible ? '&mdash;' : exam_mark}</div>
+      <div class="needed-of" style="color:${color}">/ 100</div>
+      <div class="needed-lbl">${impossible ? '' : 'Minimum to get ' + grade}</div>
+      ${impossible ? '<div class="impossible">&#10007; Not achievable with current internals</div>' : ''}
+    </div>`;
+  });
+  document.getElementById('gradeResults').innerHTML = html;
+}
+
+function shareAsImage() {
+  let btn = document.getElementById('shareBtn');
+  let card = document.getElementById('shareCard');
+  if (!card) return;
+  btn.innerHTML = 'Capturing...';
+  btn.disabled = true;
+  html2canvas(card, {
+    backgroundColor: '#17171e',
+    scale: 2,
+    useCORS: true,
+    logging: false
+  }).then(canvas => {
+    let link = document.createElement('a');
+    link.download = 'shangggg-internals.png';
+    link.href = canvas.toDataURL('image/png');
+    link.click();
+    btn.innerHTML = '&#10003; Saved!';
+    setTimeout(() => {
+      btn.innerHTML = '&#128247; Share as Image';
+      btn.disabled = false;
+    }, 2000);
+  }).catch(() => {
+    btn.innerHTML = '&#128247; Share as Image';
+    btn.disabled = false;
+  });
+}
+
+function resetAll() {
+  subjects = [];
+  ['subjectSetup', 'marksInput', 'resultsOutput', 'gradeResults'].forEach(id => document.getElementById(id).innerHTML = '');
+  document.getElementById('numSubjects').value = 5;
+  document.querySelectorAll('.grade-chip').forEach(c => c.className = 'grade-chip');
+}
+</script>
+</body>
+</html>
